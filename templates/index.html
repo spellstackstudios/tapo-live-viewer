@@ -6,338 +6,304 @@
     <title>TAPO Live Viewer</title>
     <style>
         :root {
-            --bg: #0f1117;
-            --card: #1a1d27;
-            --border: #2a2e3a;
-            --accent: #00d4aa;
-            --accent2: #4a9eff;
-            --text: #e8eaed;
-            --muted: #8b90a0;
-            --danger: #ff5c5c;
-            --success: #3dd68c;
+            --bg: #0a0c10;
+            --surface: #14171e;
+            --surface2: #1c2029;
+            --border: #2a3040;
+            --accent: #00e5b0;
+            --accent2: #5b9fff;
+            --text: #f0f2f5;
+            --muted: #8a90a0;
+            --danger: #ff6b6b;
+            --success: #4ade80;
         }
         * { box-sizing: border-box; }
         body {
             margin: 0;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             background: var(--bg);
             color: var(--text);
-            min-height: 100vh;
+            height: 100vh;
+            overflow: hidden;
         }
         header {
-            background: linear-gradient(135deg, #1a1d27 0%, #12141c 100%);
+            height: 60px;
+            background: var(--surface);
             border-bottom: 1px solid var(--border);
-            padding: 1.2rem 2rem;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            padding: 0 1.5rem;
         }
         header h1 {
             margin: 0;
-            font-size: 1.4rem;
-            font-weight: 600;
+            font-size: 1.25rem;
+            font-weight: 700;
             background: linear-gradient(90deg, var(--accent), var(--accent2));
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
+        .header-right { display: flex; gap: 1rem; align-items: center; }
         .badge {
-            background: var(--card);
+            background: var(--surface2);
             border: 1px solid var(--border);
-            padding: 0.3rem 0.8rem;
-            border-radius: 20px;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
             font-size: 0.8rem;
             color: var(--muted);
         }
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 1.5rem;
-        }
-        .grid {
-            display: grid;
-            grid-template-columns: 380px 1fr;
-            gap: 1.5rem;
-        }
-        @media (max-width: 900px) {
-            .grid { grid-template-columns: 1fr; }
-        }
-        .card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 1.25rem;
-        }
-        .card h2 {
-            margin: 0 0 1rem 0;
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--accent);
-        }
-        .form-group {
-            margin-bottom: 0.9rem;
-        }
-        label {
-            display: block;
-            font-size: 0.8rem;
-            color: var(--muted);
-            margin-bottom: 0.3rem;
-        }
-        input, select {
-            width: 100%;
-            padding: 0.6rem 0.8rem;
-            background: #12141c;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            color: var(--text);
-            font-size: 0.95rem;
-        }
-        input:focus, select:focus {
-            outline: none;
-            border-color: var(--accent);
-        }
-        button {
-            background: var(--accent);
-            color: #0f1117;
-            border: none;
-            padding: 0.65rem 1.2rem;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: opacity 0.2s;
-        }
-        button:hover { opacity: 0.9; }
-        button.secondary {
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--text);
-        }
-        button.danger {
-            background: var(--danger);
-            color: white;
-        }
-        button.success {
-            background: var(--success);
-            color: #0f1117;
-        }
-        .btn-row {
+        .main {
             display: flex;
-            gap: 0.5rem;
-            margin-top: 0.5rem;
+            height: calc(100vh - 60px);
         }
-        .cameras-list {
-            max-height: 400px;
-            overflow-y: auto;
+        .sidebar {
+            width: 340px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
         }
-        .camera-item {
-            background: #12141c;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 0.8rem;
-            margin-bottom: 0.6rem;
+        .sidebar-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
-        .camera-item.active {
-            border-color: var(--accent);
+        .sidebar-header h2 { margin: 0; font-size: 1rem; }
+        .cameras-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.75rem;
         }
-        .camera-name {
+        .camera-card {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem;
+            margin-bottom: 0.6rem;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .camera-card:hover { border-color: var(--accent); }
+        .camera-card.active { border-color: var(--accent); background: #1a2330; }
+        .camera-card .name { font-weight: 600; }
+        .camera-card .meta { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+        .add-section {
+            padding: 1rem;
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+        }
+        .form-group { margin-bottom: 0.6rem; }
+        label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 0.2rem; }
+        input, select {
+            width: 100%;
+            padding: 0.5rem 0.7rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+        input:focus, select:focus { outline: none; border-color: var(--accent); }
+        button {
+            background: var(--accent);
+            color: #0a0c10;
+            border: none;
+            padding: 0.55rem 1rem;
+            border-radius: 6px;
             font-weight: 600;
+            cursor: pointer;
+            font-size: 0.85rem;
         }
-        .camera-meta {
-            font-size: 0.75rem;
-            color: var(--muted);
-        }
-        .viewer {
+        button:hover { opacity: 0.9; }
+        button.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+        button.danger { background: var(--danger); color: white; }
+        .btn-row { display: flex; gap: 0.4rem; }
+        .viewer-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
             background: #000;
-            border-radius: 12px;
+        }
+        .grid-view {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+            gap: 4px;
+            padding: 4px;
+            overflow: auto;
+        }
+        .cam-tile {
+            position: relative;
+            background: #111;
+            border-radius: 8px;
             overflow: hidden;
-            min-height: 480px;
+            min-height: 280px;
+        }
+        .cam-tile img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: block;
+        }
+        .cam-tile .overlay {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.7));
+            padding: 0.6rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+        }
+        .placeholder {
             display: flex;
             align-items: center;
             justify-content: center;
-            position: relative;
-        }
-        .viewer img {
-            max-width: 100%;
-            max-height: 70vh;
-            object-fit: contain;
-        }
-        .placeholder {
+            height: 100%;
             color: var(--muted);
             text-align: center;
-            padding: 2rem;
         }
-        .status-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 0.8rem;
-            font-size: 0.85rem;
-            color: var(--muted);
-        }
-        .note {
-            background: rgba(0, 212, 170, 0.1);
-            border: 1px solid rgba(0, 212, 170, 0.3);
-            border-radius: 8px;
-            padding: 0.8rem;
-            font-size: 0.85rem;
-            color: var(--accent);
-            margin-bottom: 1rem;
-        }
-        .discovery-results {
-            margin-top: 0.8rem;
-            font-size: 0.85rem;
-        }
-        .discovery-item {
-            background: #12141c;
-            padding: 0.5rem 0.7rem;
-            border-radius: 6px;
-            margin-bottom: 0.4rem;
-            cursor: pointer;
-            border: 1px solid transparent;
-        }
-        .discovery-item:hover {
-            border-color: var(--accent2);
-        }
-        .error {
-            color: var(--danger);
-            font-size: 0.85rem;
+        .discover-results {
             margin-top: 0.5rem;
-        }
-        .success-msg {
-            color: var(--success);
-            font-size: 0.85rem;
-            margin-top: 0.5rem;
-        }
-        #virtualStatus {
+            max-height: 120px;
+            overflow-y: auto;
             font-size: 0.8rem;
-            padding: 0.2rem 0.6rem;
-            border-radius: 12px;
-            background: #12141c;
+        }
+        .discover-item {
+            padding: 0.3rem 0;
+            cursor: pointer;
+            color: var(--accent2);
+        }
+        .discover-item:hover { text-decoration: underline; }
+        .status-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            display: inline-block;
+            margin-right: 6px;
         }
     </style>
 </head>
 <body>
     <header>
         <h1>TAPO Live Viewer</h1>
-        <div class="badge" id="localIp">Detecting network...</div>
-    </header>
-
-    <div class="container">
-        <div class="note">
-            <strong>Setup required:</strong> In the Tapo app, go to your camera → Settings → Advanced Settings → Camera Account. Create a username and password. This is separate from your TP-Link login and is required for RTSP access.
+        <div class="header-right">
+            <span class="badge" id="localIp">Detecting...</span>
+            <span class="badge" id="camCount">0 cameras</span>
+            <button class="secondary" id="scanBtn">Scan LAN</button>
+            <button id="virtualCamBtn">Virtual Cam</button>
         </div>
-
-        <div class="grid">
-            <!-- Left panel: Add & Discover -->
-            <div>
-                <div class="card">
-                    <h2>Add Camera</h2>
-                    <div class="form-group">
-                        <label>Name</label>
-                        <input type="text" id="camName" placeholder="Living Room">
-                    </div>
-                    <div class="form-group">
-                        <label>IP Address</label>
-                        <input type="text" id="camIp" placeholder="192.168.1.100">
-                    </div>
-                    <div class="form-group">
-                        <label>Camera Account Username</label>
-                        <input type="text" id="camUser" placeholder="admin">
-                    </div>
-                    <div class="form-group">
-                        <label>Camera Account Password</label>
-                        <input type="password" id="camPass" placeholder="••••••••">
-                    </div>
-                    <div class="form-group">
-                        <label>Stream</label>
-                        <select id="camStream">
-                            <option value="stream1">High Quality (stream1)</option>
-                            <option value="stream2">Low Quality / Sub (stream2)</option>
-                        </select>
-                    </div>
-                    <div class="btn-row">
-                        <button onclick="addCamera()">Add & Test</button>
-                        <button class="secondary" onclick="discoverCameras()">Scan LAN</button>
-                    </div>
-                    <div id="addStatus"></div>
-                    <div id="discoveryResults" class="discovery-results"></div>
-                </div>
-
-                <div class="card" style="margin-top: 1rem;">
-                    <h2>Cameras</h2>
-                    <div id="camerasList" class="cameras-list">
-                        <div class="placeholder">No cameras added yet</div>
-                    </div>
-                </div>
+    </header>
+    <div class="main">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Cameras</h2>
+                <button class="secondary" id="clearAll" style="font-size:0.75rem;padding:0.3rem 0.6rem;">Clear</button>
             </div>
-
-            <!-- Right panel: Viewer -->
-            <div>
-                <div class="card">
-                    <h2>Live View</h2>
-                    <div class="viewer" id="viewer">
-                        <div class="placeholder">Select a camera to view the feed</div>
-                    </div>
-                    <div class="status-bar">
-                        <div id="viewerStatus">No camera selected</div>
-                        <div>
-                            <span id="virtualStatus">Virtual Cam: Off</span>
-                        </div>
-                    </div>
-                    <div class="btn-row" style="margin-top: 1rem;">
-                        <button id="btnVirtualStart" class="success" onclick="startVirtualCam()" disabled>Start Virtual Camera</button>
-                        <button id="btnVirtualStop" class="danger" onclick="stopVirtualCam()" disabled>Stop Virtual Camera</button>
-                    </div>
-                    <div style="margin-top: 0.8rem; font-size: 0.8rem; color: var(--muted);">
-                        Virtual camera requires pyvirtualcam + a virtual camera driver (OBS Virtual Camera on Windows works well). 
-                        In OBS, add a <strong>Video Capture Device</strong> source and select the virtual camera. 
-                        Alternatively, add the RTSP URL directly as a <strong>Media Source</strong> in OBS for best quality.
+            <div class="cameras-list" id="camerasList">
+                <div class="placeholder">No cameras yet.<br>Add one below or scan the network.</div>
+            </div>
+            <div class="add-section">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input id="camName" placeholder="Front Door">
+                </div>
+                <div class="form-group">
+                    <label>IP Address</label>
+                    <input id="camIp" placeholder="192.168.1.50">
+                </div>
+                <div class="form-group">
+                    <label>Camera Account</label>
+                    <div style="display:flex;gap:0.4rem;">
+                        <input id="camUser" placeholder="username" style="flex:1">
+                        <input id="camPass" type="password" placeholder="password" style="flex:1">
                     </div>
                 </div>
+                <div class="form-group">
+                    <label>Stream</label>
+                    <select id="camStream">
+                        <option value="stream2" selected>Stream 2 (Low Latency)</option>
+                        <option value="stream1">Stream 1 (HD)</option>
+                    </select>
+                </div>
+                <div class="btn-row">
+                    <button id="addBtn" style="flex:1">Add Camera</button>
+                </div>
+                <div class="discover-results" id="discoverResults"></div>
+            </div>
+        </aside>
+        <div class="viewer-area">
+            <div class="grid-view" id="gridView">
+                <div class="placeholder" style="grid-column:1/-1;">Select or add cameras to start viewing</div>
             </div>
         </div>
     </div>
 
     <script>
-        let selectedCameraId = null;
         let cameras = [];
-
-        async function init() {
-            const info = await fetch('/api/info').then(r => r.json());
-            document.getElementById('localIp').textContent = `Local IP: ${info.local_ip}`;
-            loadCameras();
-            updateVirtualStatus();
-        }
+        let selected = new Set();
 
         async function loadCameras() {
-            cameras = await fetch('/api/cameras').then(r => r.json());
+            const res = await fetch('/api/cameras');
+            cameras = await res.json();
             renderCameras();
+            updateGrid();
+            document.getElementById('camCount').textContent = `${cameras.length} camera${cameras.length!==1?'s':''}`;
         }
 
         function renderCameras() {
             const list = document.getElementById('camerasList');
-            if (cameras.length === 0) {
-                list.innerHTML = '<div class="placeholder">No cameras added yet</div>';
+            if (!cameras.length) {
+                list.innerHTML = '<div class="placeholder">No cameras yet.<br>Add one below or scan the network.</div>';
                 return;
             }
-            list.innerHTML = cameras.map(cam => `
-                <div class="camera-item ${selectedCameraId === cam.id ? 'active' : ''}" onclick="selectCamera('${cam.id}')">
-                    <div>
-                        <div class="camera-name">${cam.name}</div>
-                        <div class="camera-meta">${cam.ip} • ${cam.stream}</div>
+            list.innerHTML = cameras.map(c => `
+                <div class="camera-card ${selected.has(c.id)?'active':''}" data-id="${c.id}">
+                    <div class="name"><span class="status-dot"></span>${c.name}</div>
+                    <div class="meta">${c.ip} · ${c.stream}</div>
+                    <div style="margin-top:0.4rem;display:flex;gap:0.3rem;">
+                        <button class="secondary" style="font-size:0.7rem;padding:0.2rem 0.5rem;" onclick="event.stopPropagation();toggleSelect('${c.id}')">View</button>
+                        <button class="danger" style="font-size:0.7rem;padding:0.2rem 0.5rem;" onclick="event.stopPropagation();deleteCam('${c.id}')">×</button>
                     </div>
-                    <button class="danger" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;" onclick="event.stopPropagation(); deleteCamera('${cam.id}')">✕</button>
                 </div>
             `).join('');
+            list.querySelectorAll('.camera-card').forEach(el => {
+                el.onclick = () => toggleSelect(el.dataset.id);
+            });
+        }
+
+        function toggleSelect(id) {
+            if (selected.has(id)) selected.delete(id);
+            else selected.add(id);
+            renderCameras();
+            updateGrid();
+        }
+
+        function updateGrid() {
+            const grid = document.getElementById('gridView');
+            if (!selected.size) {
+                grid.innerHTML = '<div class="placeholder" style="grid-column:1/-1;">Select cameras from the list to view them here</div>';
+                return;
+            }
+            grid.innerHTML = [...selected].map(id => {
+                const c = cameras.find(x => x.id === id);
+                if (!c) return '';
+                return `
+                    <div class="cam-tile">
+                        <img src="/video_feed/${id}?t=${Date.now()}" alt="${c.name}">
+                        <div class="overlay">
+                            <span>${c.name}</span>
+                            <span>${c.ip}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         async function addCamera() {
-            const status = document.getElementById('addStatus');
-            status.innerHTML = '<div style="color: var(--muted);">Testing connection...</div>';
-
             const data = {
                 name: document.getElementById('camName').value || undefined,
                 ip: document.getElementById('camIp').value,
@@ -345,119 +311,65 @@
                 password: document.getElementById('camPass').value,
                 stream: document.getElementById('camStream').value
             };
-
-            try {
-                const res = await fetch('/api/cameras', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify(data)
-                });
-                const result = await res.json();
-                if (!res.ok) throw new Error(result.error || 'Failed');
-
-                status.innerHTML = '<div class="success-msg">Camera added successfully!</div>';
-                document.getElementById('camName').value = '';
-                document.getElementById('camIp').value = '';
-                document.getElementById('camPass').value = '';
-                loadCameras();
-                setTimeout(() => status.innerHTML = '', 3000);
-            } catch (e) {
-                status.innerHTML = `<div class="error">${e.message}</div>`;
+            const res = await fetch('/api/cameras', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify(data)
+            });
+            const result = await res.json();
+            if (result.error) {
+                alert(result.error);
+                return;
             }
-        }
-
-        async function discoverCameras() {
-            const results = document.getElementById('discoveryResults');
-            results.innerHTML = '<div style="color: var(--muted);">Scanning LAN... (this may take 10-20 seconds)</div>';
-
-            try {
-                const res = await fetch('/api/discover', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({})
-                });
-                const data = await res.json();
-                if (data.found.length === 0) {
-                    results.innerHTML = '<div>No devices found on ports 554/2020. Try adding manually.</div>';
-                    return;
-                }
-                results.innerHTML = data.found.map(d => `
-                    <div class="discovery-item" onclick="document.getElementById('camIp').value='${d.ip}'">
-                        ${d.ip} (port ${d.port} - ${d.type})
-                    </div>
-                `).join('');
-            } catch (e) {
-                results.innerHTML = `<div class="error">Discovery failed: ${e.message}</div>`;
-            }
-        }
-
-        function selectCamera(id) {
-            selectedCameraId = id;
-            const cam = cameras.find(c => c.id === id);
-            if (!cam) return;
-
-            const viewer = document.getElementById('viewer');
-            viewer.innerHTML = `<img src="/video_feed/${id}" alt="Live feed">`;
-            document.getElementById('viewerStatus').textContent = `Viewing: ${cam.name} (${cam.ip})`;
-            document.getElementById('btnVirtualStart').disabled = false;
-            renderCameras();
-        }
-
-        async function deleteCamera(id) {
-            if (!confirm('Remove this camera?')) return;
-            await fetch(`/api/cameras/${id}`, { method: 'DELETE' });
-            if (selectedCameraId === id) {
-                selectedCameraId = null;
-                document.getElementById('viewer').innerHTML = '<div class="placeholder">Select a camera to view the feed</div>';
-                document.getElementById('viewerStatus').textContent = 'No camera selected';
-                document.getElementById('btnVirtualStart').disabled = true;
-            }
+            document.getElementById('camName').value = '';
+            document.getElementById('camIp').value = '';
             loadCameras();
         }
 
-        async function startVirtualCam() {
-            if (!selectedCameraId) return;
-            try {
-                const res = await fetch('/api/virtualcam/start', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ camera_id: selectedCameraId })
-                });
-                const result = await res.json();
-                if (!res.ok) throw new Error(result.error);
-                document.getElementById('btnVirtualStart').disabled = true;
-                document.getElementById('btnVirtualStop').disabled = false;
-                updateVirtualStatus();
-            } catch (e) {
-                alert(e.message);
+        async function deleteCam(id) {
+            if (!confirm('Remove this camera?')) return;
+            await fetch(`/api/cameras/${id}`, {method:'DELETE'});
+            selected.delete(id);
+            loadCameras();
+        }
+
+        async function scan() {
+            document.getElementById('scanBtn').textContent = 'Scanning...';
+            const res = await fetch('/api/discover', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'});
+            const data = await res.json();
+            document.getElementById('scanBtn').textContent = 'Scan LAN';
+            const div = document.getElementById('discoverResults');
+            if (!data.found.length) {
+                div.innerHTML = '<div style="color:var(--muted)">No cameras found</div>';
+                return;
             }
+            div.innerHTML = data.found.map(f => 
+                `<div class="discover-item" onclick="document.getElementById('camIp').value='${f.ip}'">${f.ip} (${f.type})</div>`
+            ).join('');
         }
 
-        async function stopVirtualCam() {
-            await fetch('/api/virtualcam/stop', { method: 'POST' });
-            document.getElementById('btnVirtualStart').disabled = false;
-            document.getElementById('btnVirtualStop').disabled = true;
-            updateVirtualStatus();
-        }
+        document.getElementById('addBtn').onclick = addCamera;
+        document.getElementById('scanBtn').onclick = scan;
+        document.getElementById('clearAll').onclick = async () => {
+            if (!confirm('Remove all cameras?')) return;
+            for (const c of cameras) await fetch(`/api/cameras/${c.id}`, {method:'DELETE'});
+            selected.clear();
+            loadCameras();
+        };
+        document.getElementById('virtualCamBtn').onclick = async () => {
+            if (!selected.size) { alert('Select a camera first'); return; }
+            const id = [...selected][0];
+            const res = await fetch('/api/virtualcam/start', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({camera_id:id})});
+            const data = await res.json();
+            alert(data.success ? 'Virtual camera started — select it in OBS' : (data.error || 'Failed'));
+        };
 
-        async function updateVirtualStatus() {
-            const status = await fetch('/api/virtualcam/status').then(r => r.json());
-            const el = document.getElementById('virtualStatus');
-            if (!status.available) {
-                el.textContent = 'Virtual Cam: Not available (install pyvirtualcam + OBS)';
-                el.style.color = 'var(--danger)';
-            } else if (status.running) {
-                el.textContent = 'Virtual Cam: Running';
-                el.style.color = 'var(--success)';
-            } else {
-                el.textContent = 'Virtual Cam: Off';
-                el.style.color = 'var(--muted)';
-            }
-        }
-
-        // Poll virtual status
-        setInterval(updateVirtualStatus, 3000);
-        init();
+        // Init
+        fetch('/api/info').then(r=>r.json()).then(d => {
+            document.getElementById('localIp').textContent = d.local_ip;
+        });
+        loadCameras();
+        setInterval(loadCameras, 10000); // refresh list occasionally
     </script>
 </body>
 </html>
