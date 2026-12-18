@@ -181,9 +181,20 @@ button.danger { background: var(--bad); color: white; }
 
   <main class="card main">
     <div class="tabs">
-<div style="margin-left:auto;display:flex;align-items:center;gap:8px;padding:0 8px">
+
+
+      <button class="tab" aria-selected="true" data-tab="live">Live</button>
+      <button class="tab" data-tab="cameras">Cameras</button>
+      <button class="tab" data-tab="discover">Discover</button>
+      <button class="tab" data-tab="virtual">Virtual Cam</button>
+      <button class="tab" data-tab="settings">Settings</button>
+    </div>
+
+    <div class="pane on" id="pane-live" style="position:relative">
+      
+<div style="position:absolute;top:12px;right:12px;z-index:10;display:flex;align-items:center;gap:8px;background:rgba(8,19,15,0.75);backdrop-filter:blur(12px);padding:6px 10px;border-radius:10px;border:1px solid var(--line)">
   <label style="font-size:12px;color:var(--mute)">Mode</label>
-  <select id="presetSelect" style="width:auto;padding:6px 10px;font-size:13px">
+  <select id="presetSelect" style="width:auto;padding:5px 8px;font-size:13px;background:var(--chip)">
     <option value="ultra">Ultra Low Latency</option>
     <option value="highfps" selected>High FPS</option>
     <option value="highfps_hd">High FPS HD</option>
@@ -194,15 +205,7 @@ button.danger { background: var(--bad); color: white; }
   </select>
 </div>
 
-      <button class="tab" aria-selected="true" data-tab="live">Live</button>
-      <button class="tab" data-tab="cameras">Cameras</button>
-      <button class="tab" data-tab="discover">Discover</button>
-      <button class="tab" data-tab="virtual">Virtual Cam</button>
-      <button class="tab" data-tab="settings">Settings</button>
-    </div>
-
-    <div class="pane on" id="pane-live">
-      <div class="grid-view" id="gridView">
+<div class="grid-view" id="gridView">
         <div class="placeholder">Select cameras from the side or add new ones</div>
       </div>
     </div>
