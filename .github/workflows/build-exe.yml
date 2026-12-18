@@ -1,0 +1,31 @@
+name: Build Standalone EXE
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt pyinstaller
+      - name: Build EXE
+        run: |
+          pyinstaller --onefile --noconsole --name "TAPO-Live-Viewer" --add-data "templates;templates" --add-data "VERSION;." --hidden-import=pyvirtualcam --hidden-import=flask_sock --hidden-import=webview desktop.py
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TAPO-Live-Viewer
+          path: dist/TAPO-Live-Viewer.exe
+      - name: Create Release (on tag)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/TAPO-Live-Viewer.exe

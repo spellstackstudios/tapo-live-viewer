@@ -34,3 +34,9 @@
 - start.bat now opens the browser automatically
 - WebSocket feed endpoint (`/ws/<camera_id>`) via flask-sock (optional, MJPEG still default)
 - Investigated asyncio: Flask is sync; full asyncio rewrite would use something like FastAPI + uvicorn for higher concurrency, but current threaded MJPEG + WebSocket covers most needs
+
+## 1.30 — 2026-12-18
+- Standalone desktop mode (`desktop.py`) — native window, no external browser
+- Auto-update check against GitHub releases
+- `build-exe.bat` produces a single EXE
+- GitHub Actions workflow to build and release the EXE on tags

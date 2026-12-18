@@ -1,20 +1,24 @@
 @echo off
 title Build TAPO Live Viewer EXE
-echo Building standalone EXE (this can take a few minutes)...
+echo Building standalone desktop EXE...
+echo This can take several minutes.
 echo.
 
-call venv\Scripts\activate.bat 2>nul
-if errorlevel 1 (
+if not exist "venv\" (
     python -m venv venv
-    call venv\Scripts\activate.bat
-    pip install -r requirements.txt pyinstaller -q
-) else (
-    pip install pyinstaller -q
 )
+call venv\Scripts\activate.bat
+pip install -r requirements.txt pyinstaller -q --disable-pip-version-check
 
-pyinstaller --onefile --name "TAPO-Live-Viewer" --add-data "templates;templates" --hidden-import=pyvirtualcam app.py
+pyinstaller --onefile --noconsole --name "TAPO-Live-Viewer" ^
+  --add-data "templates;templates" ^
+  --add-data "VERSION;." ^
+  --hidden-import=pyvirtualcam ^
+  --hidden-import=flask_sock ^
+  --hidden-import=webview ^
+  desktop.py
 
 echo.
-echo Done! EXE is in the dist\ folder.
-echo You can copy TAPO-Live-Viewer.exe anywhere and run it.
+echo Done! EXE is in dist\TAPO-Live-Viewer.exe
+echo Copy it anywhere and double-click to run.
 pause
