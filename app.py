@@ -4,7 +4,10 @@ TAPO Live Viewer - Modern IP Camera Experience
 Persistent cameras, multi-view grid, low-latency streaming, virtual cam for OBS.
 """
 
-REVISION = "1.20"
+from version import get_version, bump_version
+REVISION = get_version()
+# Auto-bump on each start (Maistro-style). Comment the next line to disable.
+REVISION = bump_version()
 
 import os
 import socket
@@ -305,7 +308,7 @@ def api_preset():
     return jsonify({"preset": current_preset, "presets": {k: v["label"] for k,v in PRESETS.items()}, "config": PRESETS.get(current_preset)})
 
 if __name__ == '__main__':
-    print(f"TAPO Live Viewer  rev {REVISION}")
+    print(f"TAPO Live Viewer  rev {REVISION}  (auto-bumped)")
     print("=" * 40)
     print(f"Local IP: {get_local_ip()}")
     print(f"Loaded {len(cameras)} cameras")

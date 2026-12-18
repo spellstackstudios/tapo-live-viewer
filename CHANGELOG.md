@@ -24,3 +24,8 @@
 ## 1.00 — 2026-12-17
 - Initial release
 - LAN discovery, RTSP viewing, virtual camera for OBS
+
+## 1.21 — 2026-12-18
+- Automated version bumping on every start (Maistro-style)
+- VERSION file + version.py helper
+- bump.bat / bump.sh for manual bumps (patch/minor/major)

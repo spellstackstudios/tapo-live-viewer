@@ -38,3 +38,9 @@ Open http://localhost:5000
 - Snapshot / recording
 - Multi-user or auth
 - WebRTC for even lower latency
+
+## Versioning
+- Revision auto-bumps on every `python app.py` / `start.bat` run.
+- Stored in `VERSION`.
+- Manual bump: `python version.py` (patch), `python version.py minor`, or `python version.py major`.
+- CLI prints the new revision at startup.
