@@ -85,21 +85,32 @@ def discover_cameras(subnet=None, ports=(554, 2020)):
     
     return found
 
-def build_rtsp_url(ip, username, password, stream="stream1", port=554):
-    """Build TAPO RTSP URL."""
+def build_rtsp_url(ip, username, password, stream="stream2", port=554):
+    """Build TAPO RTSP URL. Default to stream2 for lower latency."""
     return f"rtsp://{username}:{password}@{ip}:{port}/{stream}"
 
-def test_rtsp(url, timeout=5):
-    """Test if RTSP URL is accessible."""
-    cap = cv2.VideoCapture(url)
-    if not cap.isOpened():
-        return False
-    ret, frame = cap.read()
-    cap.release()
-    return ret and frame is not None
+def open_rtsp_low_latency(url):
+    """Open RTSP stream with low-latency OpenCV settings."""
+    # Force FFMPEG backend and low-latency options
+    os.environ["OPENCV_FFMPEG_CAPTURE_OPTIONS"] = (
+        "rtsp_transport;tcp|"
+        "fflags;nobuffer|"
+        "flags;low_delay|"
+        "max_delay;0|"
+        "reorder_queue_size;0|"
+        "buffer_size;1024000"
+    )
+    cap = cv2.VideoCapture(url, cv2.CAP_FFMPEG)
+    if cap.isOpened():
+        # Minimize internal buffering
+        cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+        # Prefer lower resolution / faster decoding when possible
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+    return cap
 
 def generate_mjpeg(camera_id):
-    """Generate MJPEG stream for a camera."""
+    """Generate low-latency MJPEG stream for a camera."""
     if camera_id not in cameras:
         return
     
@@ -108,7 +119,7 @@ def generate_mjpeg(camera_id):
     if not url:
         return
     
-    cap = cv2.VideoCapture(url)
+    cap = open_rtsp_low_latency(url)
     if not cap.isOpened():
         yield (b'--frame\r\n'
                b'Content-Type: image/jpeg\r\n\r\n' + b'' + b'\r\n')
@@ -116,25 +127,30 @@ def generate_mjpeg(camera_id):
     
     try:
         while True:
-            ret, frame = cap.read()
+            # Drop any buffered frames to get the freshest one
+            for _ in range(3):
+                cap.grab()
+            
+            ret, frame = cap.retrieve()
             if not ret:
-                time.sleep(0.1)
+                time.sleep(0.01)
                 continue
             
-            # Resize for web if needed
+            # Smaller resize for lower latency / bandwidth
             height, width = frame.shape[:2]
-            if width > 1280:
-                scale = 1280 / width
-                frame = cv2.resize(frame, (1280, int(height * scale)))
+            if width > 960:
+                scale = 960 / width
+                frame = cv2.resize(frame, (960, int(height * scale)), interpolation=cv2.INTER_LINEAR)
             
-            ret, jpeg = cv2.imencode('.jpg', frame, [cv2.IMWRITE_JPEG_QUALITY, 80])
+            # Lower quality = smaller payload = less lag
+            ret, jpeg = cv2.imencode('.jpg', frame, [cv2.IMWRITE_JPEG_QUALITY, 60])
             if not ret:
                 continue
             
             yield (b'--frame\r\n'
                    b'Content-Type: image/jpeg\r\n\r\n' + jpeg.tobytes() + b'\r\n')
             
-            time.sleep(0.03)  # ~30fps max
+            # No forced sleep — let the client and network dictate pace
     finally:
         cap.release()
 
@@ -154,7 +170,7 @@ def virtual_camera_worker(camera_id):
     if not url:
         return
     
-    cap = cv2.VideoCapture(url)
+    cap = open_rtsp_low_latency(url)
     if not cap.isOpened():
         print(f"Failed to open RTSP for virtual cam: {url}")
         return
@@ -166,12 +182,12 @@ def virtual_camera_worker(camera_id):
         return
     
     height, width = frame.shape[:2]
-    # Common virtual cam sizes
+    # Prefer 720p for lower latency
     target_width, target_height = 1280, 720
     if width > 1920:
         target_width, target_height = 1920, 1080
     
-    fps = 20
+    fps = 30
     
     try:
         with pyvirtualcam.Camera(width=target_width, height=target_height, fps=fps, fmt=PixelFormat.BGR) as vcam:
@@ -179,9 +195,12 @@ def virtual_camera_worker(camera_id):
             virtual_cam_running = True
             
             while virtual_cam_running:
-                ret, frame = cap.read()
+                # Drop buffered frames for lower latency
+                for _ in range(2):
+                    cap.grab()
+                ret, frame = cap.retrieve()
                 if not ret:
-                    time.sleep(0.05)
+                    time.sleep(0.01)
                     continue
                 
                 # Resize to target
@@ -219,7 +238,7 @@ def api_add_camera():
     username = data.get('username', '').strip()
     password = data.get('password', '').strip()
     name = data.get('name', f'Camera {camera_id_counter}').strip()
-    stream = data.get('stream', 'stream1')
+    stream = data.get('stream', 'stream2')
     
     if not ip or not username or not password:
         return jsonify({"error": "IP, username, and password required"}), 400
