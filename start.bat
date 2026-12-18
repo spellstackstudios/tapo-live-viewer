@@ -8,7 +8,22 @@ echo.
 
 cd /d "%~dp0"
 
-:: Auto-update from GitHub (silent if already up to date)
+:: Kill any existing viewer on port 5000
+echo Stopping any running viewer...
+for /f "tokens=5" %%a in ('netstat -ano ^| findstr :5000 ^| findstr LISTENING') do (
+    echo Killing PID %%a
+    taskkill /F /PID %%a >nul 2>&1
+)
+
+:: Also kill any python app.py processes in this folder
+for /f "tokens=2" %%a in ('tasklist /FI "IMAGENAME eq python.exe" /FO LIST ^| findstr PID') do (
+    wmic process where "ProcessId=%%a and CommandLine like '%%app.py%%'" get ProcessId 2>nul | findstr %%a >nul && (
+        echo Killing python app.py PID %%a
+        taskkill /F /PID %%a >nul 2>&1
+    )
+)
+
+:: Auto-update
 echo Checking for updates...
 git pull --quiet 2>nul
 if errorlevel 1 (
