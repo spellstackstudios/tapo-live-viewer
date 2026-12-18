@@ -107,6 +107,18 @@ def open_rtsp_low_latency(url):
         cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
     return cap
 
+
+PRESETS = {
+    "ultra": {"stream": "stream2", "max_w": 640, "quality": 45, "drop": 4, "label": "Ultra Low Latency"},
+    "fast": {"stream": "stream2", "max_w": 960, "quality": 60, "drop": 2, "label": "Fast"},
+    "balanced": {"stream": "stream2", "max_w": 1280, "quality": 70, "drop": 1, "label": "Balanced"},
+    "hd": {"stream": "stream1", "max_w": 1920, "quality": 80, "drop": 0, "label": "HD"},
+}
+current_preset = "fast"
+
+def get_preset():
+    return PRESETS.get(current_preset, PRESETS["fast"])
+
 def test_rtsp(url):
     cap = open_rtsp_low_latency(url)
     if not cap.isOpened():
@@ -119,26 +131,30 @@ def generate_mjpeg(camera_id):
     if camera_id not in cameras:
         return
     cam = cameras[camera_id]
-    url = cam.get("rtsp_url")
-    if not url:
-        return
+    preset = get_preset()
+    # Rebuild URL with preset stream if different
+    stream = preset["stream"]
+    url = build_rtsp_url(cam["ip"], cam["username"], cam["password"], stream)
     cap = open_rtsp_low_latency(url)
     if not cap.isOpened():
         yield (b'--frame\r\nContent-Type: image/jpeg\r\n\r\n' + b'' + b'\r\n')
         return
     try:
         while True:
-            for _ in range(2):
+            drops = preset.get("drop", 1)
+            for _ in range(max(1, drops)):
                 cap.grab()
             ret, frame = cap.retrieve()
             if not ret:
-                time.sleep(0.01)
+                time.sleep(0.005)
                 continue
             h, w = frame.shape[:2]
-            if w > 1280:
-                scale = 1280 / w
-                frame = cv2.resize(frame, (1280, int(h * scale)))
-            ret, jpeg = cv2.imencode('.jpg', frame, [cv2.IMWRITE_JPEG_QUALITY, 70])
+            max_w = preset.get("max_w", 960)
+            if w > max_w:
+                scale = max_w / w
+                frame = cv2.resize(frame, (max_w, int(h * scale)), interpolation=cv2.INTER_LINEAR)
+            q = preset.get("quality", 60)
+            ret, jpeg = cv2.imencode('.jpg', frame, [cv2.IMWRITE_JPEG_QUALITY, q])
             if not ret:
                 continue
             yield (b'--frame\r\nContent-Type: image/jpeg\r\n\r\n' + jpeg.tobytes() + b'\r\n')
@@ -268,6 +284,19 @@ def api_info():
         "virtualcam_available": VIRTUALCAM_AVAILABLE,
         "camera_count": len(cameras)
     })
+
+
+@app.route('/api/preset', methods=['GET', 'POST'])
+def api_preset():
+    global current_preset
+    if request.method == 'POST':
+        data = request.get_json() or {}
+        p = data.get('preset', 'fast')
+        if p in PRESETS:
+            current_preset = p
+            return jsonify({"success": True, "preset": current_preset, "config": PRESETS[p]})
+        return jsonify({"error": "Unknown preset"}), 400
+    return jsonify({"preset": current_preset, "presets": {k: v["label"] for k,v in PRESETS.items()}, "config": PRESETS.get(current_preset)})
 
 if __name__ == '__main__':
     print("TAPO Live Viewer starting...")

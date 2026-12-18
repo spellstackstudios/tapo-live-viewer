@@ -181,6 +181,16 @@ button.danger { background: var(--bad); color: white; }
 
   <main class="card main">
     <div class="tabs">
+<div style="margin-left:auto;display:flex;align-items:center;gap:8px;padding:0 8px">
+  <label style="font-size:12px;color:var(--mute)">Mode</label>
+  <select id="presetSelect" style="width:auto;padding:6px 10px;font-size:13px">
+    <option value="ultra">Ultra Low Latency</option>
+    <option value="fast" selected>Fast</option>
+    <option value="balanced">Balanced</option>
+    <option value="hd">HD</option>
+  </select>
+</div>
+
       <button class="tab" aria-selected="true" data-tab="live">Live</button>
       <button class="tab" data-tab="cameras">Cameras</button>
       <button class="tab" data-tab="discover">Discover</button>
@@ -368,6 +378,17 @@ document.getElementById('virtualCamBtn').onclick = async () => {
   const data = await res.json();
   document.getElementById('vcamStatus').textContent = data.success ? 'Virtual camera started — select it in OBS' : (data.error || 'Failed');
 };
+
+
+document.getElementById('presetSelect').onchange = async (e) => {
+  const preset = e.target.value;
+  await fetch('/api/preset', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({preset})});
+  updateGrid(); // refresh streams
+};
+// Load current preset
+fetch('/api/preset').then(r=>r.json()).then(d => {
+  if (d.preset) document.getElementById('presetSelect').value = d.preset;
+});
 
 fetch('/api/info').then(r=>r.json()).then(d => document.getElementById('localIp').textContent = d.local_ip);
 loadCameras();
