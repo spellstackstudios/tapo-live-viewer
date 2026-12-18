@@ -1,0 +1,32 @@
+name: Build Installer
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install deps and build EXE
+        run: |
+          pip install -r requirements.txt pyinstaller
+          pyinstaller --onefile --noconsole --name "TAPO-Live-Viewer" --add-data "templates;templates" --add-data "VERSION;." --hidden-import=pyvirtualcam --hidden-import=flask_sock --hidden-import=webview desktop.py
+      - name: Install Inno Setup
+        run: choco install innosetup -y
+      - name: Build installer
+        run: iscc installer.iss
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: TAPO-Live-Viewer-Setup
+          path: Output/TAPO-Live-Viewer-Setup.exe
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Output/TAPO-Live-Viewer-Setup.exe
