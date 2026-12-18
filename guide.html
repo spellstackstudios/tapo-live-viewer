@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAPO Live Viewer — Full Guide</title>
+<style>
+:root{--bg:#0a0c10;--surface:#14171e;--border:#2a3040;--accent:#00e5b0;--accent2:#5b9fff;--text:#f0f2f5;--muted:#8a90a0}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+header{padding:2rem 1.5rem;border-bottom:1px solid var(--border);background:var(--surface)}
+h1{margin:0;font-size:1.8rem;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.container{max-width:800px;margin:0 auto;padding:2rem 1.5rem}
+.step{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1.5rem}
+.step h2{color:var(--accent);margin-top:0;font-size:1.3rem}
+img{max-width:100%;border-radius:8px;border:1px solid var(--border);margin:1rem 0}
+pre{background:#0a0c10;border:1px solid var(--border);border-radius:8px;padding:1rem;overflow-x:auto}
+code{font-family:ui-monospace,monospace}
+.note{background:#1a2330;border-left:3px solid var(--accent);padding:0.8rem 1rem;margin:1rem 0;border-radius:0 8px 8px 0}
+a{color:var(--accent2)}
+.back{display:inline-block;margin-bottom:1rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← Back</a>
+  <h1>Full Setup Guide</h1>
+</header>
+<div class="container">
+
+<div class="step">
+  <h2>How it works</h2>
+  <img src="network-diagram.jpg" alt="Network diagram">
+  <p>The viewer runs on your computer (same Wi-Fi as the cameras). It pulls the RTSP stream locally and shows it in your browser. No cloud required.</p>
+</div>
+
+<div class="step">
+  <h2>Step 1 — Create a Camera Account (required)</h2>
+  <p>This is a separate login just for RTSP. Do <strong>not</strong> use your TP-Link email/password.</p>
+  <img src="tapo-account.jpg" alt="Tapo app Camera Account steps">
+  <ol>
+    <li>Open the <strong>Tapo app</strong> on your phone.</li>
+    <li>Tap the camera to open Live View.</li>
+    <li>Tap the <strong>gear icon</strong> (top right).</li>
+    <li>Tap <strong>Advanced Settings</strong>.</li>
+    <li>Tap <strong>Camera Account</strong>.</li>
+    <li>Read the notice → tap <strong>Understand and Agree to Use</strong>.</li>
+    <li>Create a username and password (6–32 characters each).</li>
+  </ol>
+  <div class="note"><strong>Battery-powered cameras</strong> usually do not support RTSP. Only plug-in / wired models work.</div>
+</div>
+
+<div class="step">
+  <h2>Step 2 — Find the camera’s IP address</h2>
+  <ul>
+    <li>In the Tapo app: Device Settings → <strong>Device Info</strong> (or similar).</li>
+    <li>Or check your router’s connected devices list.</li>
+    <li>It will look like <code>192.168.1.50</code> or <code>192.168.12.30</code>.</li>
+  </ul>
+</div>
+
+<div class="step">
+  <h2>Step 3 — Install and run the viewer</h2>
+  <p>On your computer (Windows / Mac / Linux):</p>
+  <pre><code>git clone https://github.com/spellstackstudios/tapo-live-viewer.git
+cd tapo-live-viewer
+pip install -r requirements.txt
+python app.py</code></pre>
+  <p>Leave the terminal window open. Open your browser and go to:</p>
+  <pre><code>http://localhost:5000</code></pre>
+  <div class="note">If <code>python</code> doesn’t work, try <code>python3</code> or <code>py</code>.</div>
+</div>
+
+<div class="step">
+  <h2>Step 4 — Add your camera</h2>
+  <img src="viewer-ui.jpg" alt="Viewer interface">
+  <ol>
+    <li>In the left sidebar, fill in:
+      <ul>
+        <li><strong>Name</strong> — anything you like (e.g. “Front Door”)</li>
+        <li><strong>IP Address</strong> — the one from Step 2</li>
+        <li><strong>Username / Password</strong> — the Camera Account from Step 1</li>
+        <li><strong>Stream</strong> — leave on Stream 2 for lower lag</li>
+      </ul>
+    </li>
+    <li>Click <strong>Add Camera</strong>.</li>
+    <li>Click the camera in the list to show it in the grid.</li>
+  </ol>
+  <p>You can also click <strong>Scan LAN</strong> to help find the IP.</p>
+</div>
+
+<div class="step">
+  <h2>Step 5 — Virtual Camera for OBS (optional)</h2>
+  <ol>
+    <li>Select a camera in the list.</li>
+    <li>Click <strong>Virtual Cam</strong> in the top bar.</li>
+    <li>In OBS: Add Source → <strong>Video Capture Device</strong> → choose the virtual camera.</li>
+  </ol>
+  <div class="note">On Windows this works with pyvirtualcam + OBS. On Linux you may need <code>v4l2loopback</code>.</div>
+</div>
+
+<div class="step">
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><strong>“Could not connect”</strong> — Double-check Camera Account credentials (not your TP-Link login). Make sure the computer and camera are on the same network.</li>
+    <li><strong>No Camera Account menu</strong> — Update the Tapo app and camera firmware. Some models hide it under different names; search “Camera Account” in the settings search bar if available.</li>
+    <li><strong>Laggy video</strong> — Use Stream 2. Close other apps using the camera. Restart the viewer.</li>
+    <li><strong>Cameras disappear after restart</strong> — They are saved in <code>cameras.json</code>. Make sure you ran the app from the same folder.</li>
+  </ul>
+</div>
+
+</div>
+</body>
+</html>
