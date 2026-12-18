@@ -64,10 +64,24 @@ python app.py</code></pre>
   </div>
 
   <div class="card">
-    <h2>Standalone EXE (no browser)</h2>
-    <p>Download a single EXE that opens in its own window. Auto-checks for updates.</p>
-    <p><a class="btn" href="https://github.com/spellstackstudios/tapo-live-viewer/releases/latest">Download latest EXE</a></p>
-    <p style="color:var(--muted);font-size:0.9rem">Or build it yourself with <code>build-exe.bat</code></p>
+    <h2>Windows Installer</h2>
+    <p>Download the installer, run it, and launch from the desktop shortcut. Opens in its own window (no browser).</p>
+    <ol>
+      <li>Download <strong>TAPO-Live-Viewer-Setup.exe</strong></li>
+      <li>Run the installer</li>
+      <li>Use the desktop shortcut or Start Menu entry</li>
+    </ol>
+    <p><a class="btn" href="https://github.com/spellstackstudios/tapo-live-viewer/releases/latest">Download Installer</a></p>
+    <p style="color:var(--muted);font-size:0.9rem">The installer creates a shortcut. Auto-checks for updates on launch.</p>
+  </div>
+  <div class="card">
+    <h2>Android</h2>
+    <p>A fully standalone Android app (that pulls RTSP directly) is not practical with the current Python backend. The realistic options are:</p>
+    <ul>
+      <li>Run the viewer on a PC on the same Wi-Fi and open <code>http://<pc-ip>:5000</code> in the phone browser</li>
+      <li>Use the thin WebView client in the <code>android/</code> folder (connects to the PC)</li>
+    </ul>
+    <p style="color:var(--muted);font-size:0.9rem">A native Android RTSP rewrite would be a separate project.</p>
   </div>
 
   <div class="card">
