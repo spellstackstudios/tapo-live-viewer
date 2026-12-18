@@ -109,12 +109,15 @@ def open_rtsp_low_latency(url):
 
 
 PRESETS = {
-    "ultra": {"stream": "stream2", "max_w": 640, "quality": 45, "drop": 4, "label": "Ultra Low Latency"},
-    "fast": {"stream": "stream2", "max_w": 960, "quality": 60, "drop": 2, "label": "Fast"},
-    "balanced": {"stream": "stream2", "max_w": 1280, "quality": 70, "drop": 1, "label": "Balanced"},
+    "ultra": {"stream": "stream2", "max_w": 480, "quality": 40, "drop": 5, "label": "Ultra Low Latency"},
+    "highfps": {"stream": "stream2", "max_w": 640, "quality": 50, "drop": 0, "label": "High FPS"},
+    "highfps_hd": {"stream": "stream1", "max_w": 960, "quality": 55, "drop": 0, "label": "High FPS HD"},
+    "fast": {"stream": "stream2", "max_w": 960, "quality": 60, "drop": 1, "label": "Fast"},
+    "balanced": {"stream": "stream2", "max_w": 1280, "quality": 70, "drop": 0, "label": "Balanced"},
     "hd": {"stream": "stream1", "max_w": 1920, "quality": 80, "drop": 0, "label": "HD"},
+    "max": {"stream": "stream1", "max_w": 2560, "quality": 90, "drop": 0, "label": "Max Quality"},
 }
-current_preset = "fast"
+current_preset = "highfps"
 
 def get_preset():
     return PRESETS.get(current_preset, PRESETS["fast"])
