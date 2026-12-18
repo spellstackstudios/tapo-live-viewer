@@ -17,7 +17,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-:: Install requirements if needed
+:: Create venv if needed
 if not exist "venv\" (
     echo Creating virtual environment...
     python -m venv venv
@@ -25,8 +25,9 @@ if not exist "venv\" (
 
 call venv\Scripts\activate.bat
 
-echo Installing / updating dependencies...
-pip install -r requirements.txt -q
+:: Quiet install — suppress pip notices
+python -m pip install --upgrade pip -q >nul 2>&1
+pip install -r requirements.txt -q --disable-pip-version-check >nul 2>&1
 
 echo.
 echo Starting TAPO Live Viewer...
