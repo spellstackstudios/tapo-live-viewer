@@ -17,6 +17,13 @@ import json
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from flask import Flask, render_template, Response, request, jsonify
+try:
+    from flask_sock import Sock
+    SOCK_AVAILABLE = True
+except ImportError:
+    SOCK_AVAILABLE = False
+    Sock = None
+
 import cv2
 import numpy as np
 
@@ -28,6 +35,10 @@ except ImportError:
     VIRTUALCAM_AVAILABLE = False
 
 app = Flask(__name__)
+if SOCK_AVAILABLE:
+    sock = Sock(app)
+else:
+    sock = None
 app.config['SECRET_KEY'] = 'tapo-viewer-secret'
 
 # Persistence
@@ -306,6 +317,46 @@ def api_preset():
             return jsonify({"success": True, "preset": current_preset, "config": PRESETS[p]})
         return jsonify({"error": "Unknown preset"}), 400
     return jsonify({"preset": current_preset, "presets": {k: v["label"] for k,v in PRESETS.items()}, "config": PRESETS.get(current_preset)})
+
+
+@app.route('/ws-info')
+def ws_info():
+    return jsonify({"websocket": SOCK_AVAILABLE, "note": "WebSocket feed available at /ws/<camera_id> if flask-sock is installed. MJPEG remains the default."})
+
+if SOCK_AVAILABLE:
+    @sock.route('/ws/<cam_id>')
+    def ws_feed(ws, cam_id):
+        if cam_id not in cameras:
+            return
+        cam = cameras[cam_id]
+        preset = get_preset()
+        url = build_rtsp_url(cam["ip"], cam["username"], cam["password"], preset["stream"])
+        cap = open_rtsp_low_latency(url)
+        if not cap.isOpened():
+            return
+        try:
+            while True:
+                drops = preset.get("drop", 1)
+                for _ in range(max(1, drops)):
+                    cap.grab()
+                ret, frame = cap.retrieve()
+                if not ret:
+                    time.sleep(0.005)
+                    continue
+                h, w = frame.shape[:2]
+                max_w = preset.get("max_w", 960)
+                if w > max_w:
+                    scale = max_w / w
+                    frame = cv2.resize(frame, (max_w, int(h * scale)))
+                q = preset.get("quality", 60)
+                ret, jpeg = cv2.imencode('.jpg', frame, [cv2.IMWRITE_JPEG_QUALITY, q])
+                if ret:
+                    ws.send(jpeg.tobytes())
+        except Exception:
+            pass
+        finally:
+            cap.release()
+
 
 if __name__ == '__main__':
     print(f"TAPO Live Viewer  rev {REVISION}  (auto-bumped)")

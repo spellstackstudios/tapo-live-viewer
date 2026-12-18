@@ -8,7 +8,6 @@ echo.
 
 cd /d "%~dp0"
 
-:: Check for Python
 python --version >nul 2>&1
 if errorlevel 1 (
     echo Python not found. Please install Python from https://www.python.org/downloads/
@@ -17,7 +16,6 @@ if errorlevel 1 (
     exit /b 1
 )
 
-:: Create venv if needed
 if not exist "venv\" (
     echo Creating virtual environment...
     python -m venv venv
@@ -25,17 +23,17 @@ if not exist "venv\" (
 
 call venv\Scripts\activate.bat
 
-:: Quiet install — suppress pip notices
 python -m pip install --upgrade pip -q >nul 2>&1
 pip install -r requirements.txt -q --disable-pip-version-check >nul 2>&1
 
 echo.
 echo Starting TAPO Live Viewer...
-echo Open your browser to: http://localhost:5000
+echo Opening browser to http://localhost:5000
 echo.
 echo Press Ctrl+C to stop.
 echo.
 
+start "" "http://localhost:5000"
 python app.py
 
 pause

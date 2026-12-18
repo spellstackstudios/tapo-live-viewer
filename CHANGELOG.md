@@ -29,3 +29,8 @@
 - Automated version bumping on every start (Maistro-style)
 - VERSION file + version.py helper
 - bump.bat / bump.sh for manual bumps (patch/minor/major)
+
+## 1.22 — 2026-12-18
+- start.bat now opens the browser automatically
+- WebSocket feed endpoint (`/ws/<camera_id>`) via flask-sock (optional, MJPEG still default)
+- Investigated asyncio: Flask is sync; full asyncio rewrite would use something like FastAPI + uvicorn for higher concurrency, but current threaded MJPEG + WebSocket covers most needs
