@@ -167,8 +167,22 @@ button.danger { background: var(--bad); color: white; }
 <div class="app">
   <aside class="card sidebar">
     <div class="brand">
-      TAPO Live <span class="rev" id="revBadge">v1.20</span>
+      TAPO Live <span class="rev" id="revBadge" style="font-size:12px;padding:2px 8px">v1.20</span>
     </div>
+
+<div style="margin:8px 0 12px;padding:8px;background:var(--chip);border-radius:10px;border:1px solid var(--line)">
+  <div style="font-size:11px;color:var(--mute);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.05em">Mode</div>
+  <select id="presetSelect" style="width:100%;padding:8px;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink)">
+    <option value="ultra">Ultra Low Latency</option>
+    <option value="highfps" selected>High FPS</option>
+    <option value="highfps_hd">High FPS HD</option>
+    <option value="fast">Fast</option>
+    <option value="balanced">Balanced</option>
+    <option value="hd">HD</option>
+    <option value="max">Max Quality</option>
+  </select>
+</div>
+
     <div class="section-title">Recent</div>
     <div id="recentList"></div>
     <div class="section-title">Quick Connect</div>
@@ -181,22 +195,7 @@ button.danger { background: var(--bad); color: white; }
 
   <main class="card main">
     <div class="tabs" style="display:flex;align-items:center">
-<div style="margin-left:auto;display:flex;align-items:center;gap:8px;padding:0 8px">
-  <span style="font-size:12px;color:var(--mute)">Mode</span>
-  <select id="presetSelect" style="padding:6px 10px;font-size:13px;background:var(--chip);border:1px solid var(--line);border-radius:8px;color:var(--ink);min-width:160px">
-    <option value="ultra">Ultra Low Latency</option>
-    <option value="highfps" selected>High FPS</option>
-    <option value="highfps_hd">High FPS HD</option>
-    <option value="fast">Fast</option>
-    <option value="balanced">Balanced</option>
-    <option value="hd">HD</option>
-    <option value="max">Max Quality</option>
-  </select>
-</div>
-
-
-
-      <button class="tab" aria-selected="true" data-tab="live">Live</button>
+<button class="tab" aria-selected="true" data-tab="live">Live</button>
       <button class="tab" data-tab="cameras">Cameras</button>
       <button class="tab" data-tab="discover">Discover</button>
       <button class="tab" data-tab="virtual">Virtual Cam</button>
@@ -400,7 +399,7 @@ fetch('/api/preset').then(r=>r.json()).then(d => {
 
 fetch('/api/info').then(r=>r.json()).then(d => {
   document.getElementById('localIp').textContent = d.local_ip;
-  if (d.revision) document.getElementById('revBadge').textContent = 'v' + d.revision;
+  if (d.revision) document.getElementById('revBadge').textContent = d.revision;
 });
 loadCameras();
 setInterval(loadCameras, 15000);
