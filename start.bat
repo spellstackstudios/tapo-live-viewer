@@ -8,6 +8,15 @@ echo.
 
 cd /d "%~dp0"
 
+:: Auto-update from GitHub (silent if already up to date)
+echo Checking for updates...
+git pull --quiet 2>nul
+if errorlevel 1 (
+    echo Update check skipped or failed. Continuing with local version.
+) else (
+    echo Up to date.
+)
+
 python --version >nul 2>&1
 if errorlevel 1 (
     echo Python not found. Please install Python from https://www.python.org/downloads/
