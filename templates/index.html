@@ -180,7 +180,20 @@ button.danger { background: var(--bad); color: white; }
   </aside>
 
   <main class="card main">
-    <div class="tabs">
+    <div class="tabs" style="display:flex;align-items:center">
+<div style="margin-left:auto;display:flex;align-items:center;gap:8px;padding:0 8px">
+  <span style="font-size:12px;color:var(--mute)">Mode</span>
+  <select id="presetSelect" style="padding:6px 10px;font-size:13px;background:var(--chip);border:1px solid var(--line);border-radius:8px;color:var(--ink);min-width:160px">
+    <option value="ultra">Ultra Low Latency</option>
+    <option value="highfps" selected>High FPS</option>
+    <option value="highfps_hd">High FPS HD</option>
+    <option value="fast">Fast</option>
+    <option value="balanced">Balanced</option>
+    <option value="hd">HD</option>
+    <option value="max">Max Quality</option>
+  </select>
+</div>
+
 
 
       <button class="tab" aria-selected="true" data-tab="live">Live</button>
@@ -192,18 +205,7 @@ button.danger { background: var(--bad); color: white; }
 
     <div class="pane on" id="pane-live" style="position:relative">
       
-<div style="position:absolute;top:12px;right:12px;z-index:10;display:flex;align-items:center;gap:8px;background:rgba(8,19,15,0.75);backdrop-filter:blur(12px);padding:6px 10px;border-radius:10px;border:1px solid var(--line)">
-  <label style="font-size:12px;color:var(--mute)">Mode</label>
-  <select id="presetSelect" style="width:auto;padding:5px 8px;font-size:13px;background:var(--chip)">
-    <option value="ultra">Ultra Low Latency</option>
-    <option value="highfps" selected>High FPS</option>
-    <option value="highfps_hd">High FPS HD</option>
-    <option value="fast">Fast</option>
-    <option value="balanced">Balanced</option>
-    <option value="hd">HD</option>
-    <option value="max">Max Quality</option>
-  </select>
-</div>
+
 
 <div class="grid-view" id="gridView">
         <div class="placeholder">Select cameras from the side or add new ones</div>
