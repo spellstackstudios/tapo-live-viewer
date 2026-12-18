@@ -4,6 +4,8 @@ TAPO Live Viewer - Modern IP Camera Experience
 Persistent cameras, multi-view grid, low-latency streaming, virtual cam for OBS.
 """
 
+REVISION = "1.20"
+
 import os
 import socket
 import threading
@@ -285,7 +287,8 @@ def api_info():
     return jsonify({
         "local_ip": get_local_ip(),
         "virtualcam_available": VIRTUALCAM_AVAILABLE,
-        "camera_count": len(cameras)
+        "camera_count": len(cameras),
+        "revision": REVISION
     })
 
 
@@ -302,9 +305,11 @@ def api_preset():
     return jsonify({"preset": current_preset, "presets": {k: v["label"] for k,v in PRESETS.items()}, "config": PRESETS.get(current_preset)})
 
 if __name__ == '__main__':
-    print("TAPO Live Viewer starting...")
+    print(f"TAPO Live Viewer  rev {REVISION}")
+    print("=" * 40)
     print(f"Local IP: {get_local_ip()}")
     print(f"Loaded {len(cameras)} cameras")
     print(f"Virtual camera: {VIRTUALCAM_AVAILABLE}")
     print("Open http://localhost:5000")
+    print("=" * 40)
     app.run(host='0.0.0.0', port=5000, debug=False, threaded=True)

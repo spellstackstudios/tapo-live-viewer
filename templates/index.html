@@ -167,7 +167,7 @@ button.danger { background: var(--bad); color: white; }
 <div class="app">
   <aside class="card sidebar">
     <div class="brand">
-      TAPO Live <span class="rev">v1.2</span>
+      TAPO Live <span class="rev" id="revBadge">v1.20</span>
     </div>
     <div class="section-title">Recent</div>
     <div id="recentList"></div>
@@ -396,7 +396,10 @@ fetch('/api/preset').then(r=>r.json()).then(d => {
   if (d.preset) document.getElementById('presetSelect').value = d.preset;
 });
 
-fetch('/api/info').then(r=>r.json()).then(d => document.getElementById('localIp').textContent = d.local_ip);
+fetch('/api/info').then(r=>r.json()).then(d => {
+  document.getElementById('localIp').textContent = d.local_ip;
+  if (d.revision) document.getElementById('revBadge').textContent = 'v' + d.revision;
+});
 loadCameras();
 setInterval(loadCameras, 15000);
 </script>
