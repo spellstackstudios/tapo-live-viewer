@@ -4,6 +4,9 @@ on:
   push:
     tags: ['v*']
 
+permissions:
+  contents: write
+
 jobs:
   build-and-release:
     runs-on: windows-latest
@@ -41,12 +44,19 @@ jobs:
           name: TAPO-Live-Viewer-Builds
           path: |
             Output/TAPO-Live-Viewer-Setup.exe
-            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/apk/release/*.apk
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
+          name: "TAPO Live Viewer ${{ github.ref_name }}"
+          body: |
+            ## TAPO Live Viewer ${{ github.ref_name }}
+            - Modern Dark Glassmorphism UI
+            - REVVL 7 & Android 14 Compatibility
+            - LAN RTSP/ONVIF Camera Scanner
+            - Stream 1 (HD) / Stream 2 (SD) Quality Selector
           files: |
             Output/TAPO-Live-Viewer-Setup.exe
-            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/apk/release/*.apk
