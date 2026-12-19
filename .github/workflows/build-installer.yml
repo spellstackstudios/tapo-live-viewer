@@ -1,32 +1,52 @@
-name: Build Installer
+name: Build & Release TAPO Live Viewer
 on:
   workflow_dispatch:
   push:
     tags: ['v*']
 
 jobs:
-  build:
+  build-and-release:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Install deps and build EXE
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install dependencies & build EXE
         run: |
           pip install -r requirements.txt pyinstaller
           pyinstaller --onefile --noconsole --name "TAPO-Live-Viewer" --add-data "templates;templates" --add-data "VERSION;." --hidden-import=pyvirtualcam --hidden-import=flask_sock --hidden-import=webview desktop.py
-      - name: Install Inno Setup
-        run: choco install innosetup -y
-      - name: Build installer
-        run: iscc installer.iss
-      - name: Upload installer
+
+      - name: Install Inno Setup & Build Installer
+        run: |
+          choco install innosetup -y
+          iscc installer.iss
+
+      - name: Build Android APK
+        run: |
+          cd android
+          cmd /c "gradlew.bat :app:assembleRelease"
+
+      - name: Upload Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: TAPO-Live-Viewer-Setup
-          path: Output/TAPO-Live-Viewer-Setup.exe
-      - name: Release
+          name: TAPO-Live-Viewer-Builds
+          path: |
+            Output/TAPO-Live-Viewer-Setup.exe
+            android/app/build/outputs/apk/release/app-release.apk
+
+      - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: Output/TAPO-Live-Viewer-Setup.exe
+          files: |
+            Output/TAPO-Live-Viewer-Setup.exe
+            android/app/build/outputs/apk/release/app-release.apk
