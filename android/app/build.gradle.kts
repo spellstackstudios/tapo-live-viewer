@@ -11,8 +11,15 @@ android {
         applicationId = "com.spellstack.tapoviewer"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 120
+        versionName = "1.20.4"
+    }
+
+    applicationVariants.all {
+        outputs.all {
+            val outputImpl = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
+            outputImpl.outputFileName = "TAPO-Live-Viewer-v${versionName}-${name}.apk"
+        }
     }
 
     buildTypes {

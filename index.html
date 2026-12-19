@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TAPO Live Viewer — Ultra-Fast RTSP Camera Client</title>
+<title>TAPO Live Viewer v1.20.4 — Downloads & Revisions</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📹</text></svg>">
 <style>
 :root {
@@ -286,7 +286,7 @@ footer a:hover { text-decoration: underline; }
 <div class="container">
   <header>
     <div class="brand-badge">📹 TAPO Live Viewer Client</div>
-    <h1>Stream TAPO Cameras Anywhere</h1>
+    <h1 id="appHeaderTitle">TAPO Live Viewer v1.20.4</h1>
     <p class="subtitle">High performance RTSP viewer with ultra-low latency playback for Windows and Android.</p>
   </header>
 
@@ -318,14 +318,15 @@ footer a:hover { text-decoration: underline; }
       <div>
         <div class="release-header">
           <span class="status-dot"></span>
-          <span class="version-tag">TAPO Live Viewer v1.20</span>
+          <span class="version-tag" id="releaseVersionTag">TAPO Live Viewer v1.20.4</span>
         </div>
         <div class="release-date">Latest Build · Ready for Instant Sideloading</div>
-        <div class="download-buttons">
-          <a href="/app-release.apk" class="btn">📱 Download Android APK <small>(5.0 MB)</small></a>
-          <a href="https://github.com/spellstackstudios/tapo-live-viewer/releases" target="_blank" class="btn btn-secondary">💻 Windows Release</a>
+        <div class="download-buttons" id="mainDownloadButtons">
+          <a href="/app-release.apk" class="btn" id="btnDownloadApk">📱 Download Android APK v1.20.4 <small>(7.0 MB)</small></a>
+          <a href="https://github.com/spellstackstudios/tapo-live-viewer/releases" target="_blank" class="btn btn-secondary" id="btnDownloadExe">💻 Windows Setup v1.20.4</a>
         </div>
-        <div class="changelog-box"><strong>What's New in v1.20:</strong>
+        <div class="changelog-box"><strong>What's New in v1.20.4:</strong>
+• Revision tags included in build filenames, title, and buttons
 • Modern Dark Glassmorphism Android UI redesign
 • REVVL 7 & Android 14 compatibility fixes
 • Automatic LAN RTSP/ONVIF Camera Scanner
@@ -345,14 +346,13 @@ footer a:hover { text-decoration: underline; }
       <small style="color: var(--text-muted); font-size: 0.85rem; font-weight: normal;">Last 10 releases</small>
     </div>
     <div class="revisions-list" id="revisionsList">
-      <!-- Populated dynamically via GitHub API if available -->
       <div class="revision-item">
         <div>
           <span class="revision-tag">v1.20.4</span>
           <div class="revision-date">Released Dec 19, 2026</div>
         </div>
         <div>
-          <a href="/app-release.apk" class="btn btn-secondary btn-sm">⬇️ Android APK</a>
+          <a href="/app-release.apk" class="btn btn-secondary btn-sm">⬇️ Android APK v1.20.4</a>
         </div>
       </div>
     </div>
@@ -367,7 +367,6 @@ footer a:hover { text-decoration: underline; }
 const REPO = "spellstackstudios/tapo-live-viewer";
 const API_URL = `https://api.github.com/repos/${REPO}/releases`;
 
-// Set local IP QR code automatically if opened via hostname/IP
 if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
   const downloadUrl = `${location.protocol}//${location.host}/app-release.apk`;
   document.getElementById('qrCodeImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(downloadUrl)}`;
@@ -380,10 +379,35 @@ async function fetchReleases() {
     const releases = await res.json();
     if (!releases || releases.length === 0) return;
 
+    const latest = releases[0];
+    const tag = latest.tag_name || "v1.20.4";
+
+    document.title = `TAPO Live Viewer ${tag} — Downloads & Revisions`;
+    document.getElementById('appHeaderTitle').textContent = `TAPO Live Viewer ${tag}`;
+    document.getElementById('releaseVersionTag').textContent = `TAPO Live Viewer ${tag}`;
+
+    let downloadBtnsHtml = "";
+    if (latest.assets && latest.assets.length > 0) {
+      latest.assets.forEach(asset => {
+        let icon = "💾";
+        let typeLabel = asset.name;
+        if (asset.name.endsWith(".apk")) { icon = "📱"; typeLabel = `Android APK ${tag}`; }
+        else if (asset.name.endsWith(".exe")) { icon = "💻"; typeLabel = `Windows Setup ${tag}`; }
+
+        const sizeMb = (asset.size / (1024 * 1024)).toFixed(1);
+        downloadBtnsHtml += `<a href="${asset.browser_download_url}" class="btn">${icon} Download ${typeLabel} <small>(${sizeMb} MB)</small></a>`;
+      });
+    }
+
+    if (downloadBtnsHtml) {
+      document.getElementById('mainDownloadButtons').innerHTML = downloadBtnsHtml;
+    }
+
     const listContainer = document.getElementById("revisionsList");
     const previous = releases.slice(0, 10);
 
     listContainer.innerHTML = previous.map(rel => {
+      const relTag = rel.tag_name || rel.name;
       const dateStr = new Date(rel.published_at).toLocaleDateString(undefined, {
         year: 'numeric', month: 'short', day: 'numeric'
       });
@@ -391,24 +415,24 @@ async function fetchReleases() {
       let assetsHtml = "";
       if (rel.assets && rel.assets.length > 0) {
         assetsHtml = rel.assets.map(a => {
-          let type = a.name.endsWith(".apk") ? "Android APK" : (a.name.endsWith(".exe") ? "Windows EXE" : "Download");
+          let type = a.name.endsWith(".apk") ? `Android APK ${relTag}` : (a.name.endsWith(".exe") ? `Windows Setup ${relTag}` : `Download ${relTag}`);
           return `<a href="${a.browser_download_url}" class="btn btn-secondary btn-sm">⬇️ ${type}</a>`;
         }).join(" ");
       } else {
-        assetsHtml = `<a href="${rel.html_url}" target="_blank" class="btn btn-secondary btn-sm">🔗 View Release</a>`;
+        assetsHtml = `<a href="${rel.html_url}" target="_blank" class="btn btn-secondary btn-sm">🔗 View ${relTag}</a>`;
       }
 
       return `
         <div class="revision-item">
           <div>
-            <span class="revision-tag">${rel.name || rel.tag_name}</span>
+            <span class="revision-tag">${rel.name || relTag}</span>
             <div class="revision-date">Released ${dateStr}</div>
           </div>
           <div>${assetsHtml}</div>
         </div>
       `;
     }).join("");
-  } catch (e) { console.log('GitHub API offline/rate-limited; using local fallback.'); }
+  } catch (e) { console.log('GitHub API offline/rate-limited; using fallback.'); }
 }
 
 fetchReleases();
