@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+
+# App local runtime
+cameras.json
+
+# Build outputs
+dist/
+Output/
+*.exe
+
+# Android
+android/.gradle/
+android/.idea/
+android/app/build/
+android/local.properties
+
+# OS
+.DS_Store
+Thumbs.db
