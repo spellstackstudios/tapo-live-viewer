@@ -11,8 +11,8 @@ android {
         applicationId = "com.spellstack.tapoviewer"
         minSdk = 24
         targetSdk = 34
-        versionCode = 120
-        versionName = "1.20.4"
+        versionCode = 121
+        versionName = "1.20.5"
     }
 
     applicationVariants.all {

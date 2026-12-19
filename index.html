@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TAPO Live Viewer v1.20.4 — Downloads & Revisions</title>
+<title>TAPO Live Viewer v1.20.5 — Downloads & Revisions</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📹</text></svg>">
 <style>
 :root {
@@ -286,7 +286,7 @@ footer a:hover { text-decoration: underline; }
 <div class="container">
   <header>
     <div class="brand-badge">📹 TAPO Live Viewer Client</div>
-    <h1 id="appHeaderTitle">TAPO Live Viewer v1.20.4</h1>
+    <h1 id="appHeaderTitle">TAPO Live Viewer v1.20.5</h1>
     <p class="subtitle">High performance RTSP viewer with ultra-low latency playback for Windows and Android.</p>
   </header>
 
@@ -318,14 +318,14 @@ footer a:hover { text-decoration: underline; }
       <div>
         <div class="release-header">
           <span class="status-dot"></span>
-          <span class="version-tag" id="releaseVersionTag">TAPO Live Viewer v1.20.4</span>
+          <span class="version-tag" id="releaseVersionTag">TAPO Live Viewer v1.20.5</span>
         </div>
         <div class="release-date">Latest Build · Ready for Instant Sideloading</div>
         <div class="download-buttons" id="mainDownloadButtons">
-          <a href="/app-release.apk" class="btn" id="btnDownloadApk">📱 Download Android APK v1.20.4 <small>(7.0 MB)</small></a>
-          <a href="https://github.com/spellstackstudios/tapo-live-viewer/releases" target="_blank" class="btn btn-secondary" id="btnDownloadExe">💻 Windows Setup v1.20.4</a>
+          <a href="https://github.com/spellstackstudios/tapo-live-viewer/releases/download/v1.20.5/TAPO-Live-Viewer-v1.20.5-release.apk" class="btn" id="btnDownloadApk">📱 Download Android APK v1.20.5 <small>(7.0 MB)</small></a>
+          <a href="https://github.com/spellstackstudios/tapo-live-viewer/releases/download/v1.20.5/TAPO-Live-Viewer-Setup.exe" target="_blank" class="btn btn-secondary" id="btnDownloadExe">💻 Windows Setup v1.20.5</a>
         </div>
-        <div class="changelog-box"><strong>What's New in v1.20.4:</strong>
+        <div class="changelog-box"><strong>What's New in v1.20.5:</strong>
 • Revision tags included in build filenames, title, and buttons
 • Modern Dark Glassmorphism Android UI redesign
 • REVVL 7 & Android 14 compatibility fixes
@@ -334,8 +334,8 @@ footer a:hover { text-decoration: underline; }
 • Stream 1 (HD) / Stream 2 (Substream) quality selector</div>
       </div>
       <div class="qr-box">
-        <img id="qrCodeImg" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=http://192.168.12.205:8080/app-release.apk" alt="Scan QR Code to Download APK">
-        <div class="qr-caption">Scan with Phone Camera to Download APK</div>
+        <img id="qrCodeImg" src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https://github.com/spellstackstudios/tapo-live-viewer/releases/download/v1.20.5/TAPO-Live-Viewer-v1.20.5-release.apk" alt="Scan QR Code to Download APK v1.20.5">
+        <div class="qr-caption">Scan with Phone Camera to Download APK v1.20.5</div>
       </div>
     </div>
   </div>
@@ -348,11 +348,11 @@ footer a:hover { text-decoration: underline; }
     <div class="revisions-list" id="revisionsList">
       <div class="revision-item">
         <div>
-          <span class="revision-tag">v1.20.4</span>
+          <span class="revision-tag">v1.20.5</span>
           <div class="revision-date">Released Dec 19, 2026</div>
         </div>
         <div>
-          <a href="/app-release.apk" class="btn btn-secondary btn-sm">⬇️ Android APK v1.20.4</a>
+          <a href="https://github.com/spellstackstudios/tapo-live-viewer/releases/download/v1.20.5/TAPO-Live-Viewer-v1.20.5-release.apk" class="btn btn-secondary btn-sm">⬇️ Android APK v1.20.5</a>
         </div>
       </div>
     </div>
@@ -367,11 +367,6 @@ footer a:hover { text-decoration: underline; }
 const REPO = "spellstackstudios/tapo-live-viewer";
 const API_URL = `https://api.github.com/repos/${REPO}/releases`;
 
-if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-  const downloadUrl = `${location.protocol}//${location.host}/app-release.apk`;
-  document.getElementById('qrCodeImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(downloadUrl)}`;
-}
-
 async function fetchReleases() {
   try {
     const res = await fetch(API_URL);
@@ -380,7 +375,7 @@ async function fetchReleases() {
     if (!releases || releases.length === 0) return;
 
     const latest = releases[0];
-    const tag = latest.tag_name || "v1.20.4";
+    const tag = latest.tag_name || "v1.20.5";
 
     document.title = `TAPO Live Viewer ${tag} — Downloads & Revisions`;
     document.getElementById('appHeaderTitle').textContent = `TAPO Live Viewer ${tag}`;
